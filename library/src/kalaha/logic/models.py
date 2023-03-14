@@ -20,10 +20,10 @@ class Board:
     init_grid: str = "4"*6 + "0" + "4"*6 + "0"
 
     def up_score(self) -> int:
-        int(self.grid[6])
+        return int(self.grid[6])
 
     def down_score(self) -> int:
-        int(self.grid[13])
+        return int(self.grid[13])
 
 @dataclass(frozen=True)
 class Move:
@@ -40,7 +40,7 @@ class GameState:
 
     def game_not_started(self) -> bool:
         if self.board == self.board.init_grid: return True 
-        else: False
+        else: return False
     
     def game_over(self) -> bool:
         if self.board.grid[0:UP_STORE_IDX] == "000000" or self.board.grid[UP_STORE_IDX+1:DOWN_STORE_IDX] == "000000": return True
@@ -68,7 +68,7 @@ class GameState:
         new_grid = self.board.grid[:cup]+"0"+self.board.grid[cup+1:]
         selected_cup = cup
         while (marbles != 0):
-            new_grid = new_grid[:selected_cup+1] + str(int(new_grid[selected_cup+1])+1) + new_grid[selected_cup+2:]
+            new_grid = new_grid[:selected_cup+1] + str(int(new_grid[selected_cup+1])+1) + new_grid[(selected_cup+2) % 14:]
             marbles -= 1
             selected_cup = (selected_cup+1)%KALAHA_CUP_AMOUNT
 
@@ -113,7 +113,7 @@ class GameState:
     
     def make_random_move(self) -> Move | None:
         try:
-            return random.choice(self.possible_moves)
+            return random.choice(self.possible_moves())
         except IndexError:
             return None
         
