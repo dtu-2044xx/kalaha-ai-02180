@@ -1,5 +1,6 @@
 import enum
 import random
+import copy
 from dataclasses import dataclass
 
 from kalaha.logic.exceptions import InvalidMove
@@ -71,21 +72,22 @@ class GameState:
     def make_move_to(self, cup: int) -> Move:
         if self.board.grid[cup] == 0:
             raise InvalidMove("The cup you've selected has no marbles.")
+        tmp_state = copy.deepcopy(self)
         marbles = self.board.grid[cup]
         end_cup = (cup+marbles)%KALAHA_CUP_AMOUNT
-        if self.current_side == Side.UP and end_cup == UP_STORE_IDX:
-            next_player = self.current_side
-        elif self.current_side == Side.DOWN and end_cup == DOWN_STORE_IDX:
-            next_player = self.current_side
-        else: next_player = self.current_side.other
+        if tmp_state.current_side == Side.UP and end_cup == UP_STORE_IDX:
+            next_player = tmp_state.current_side
+        elif tmp_state.current_side == Side.DOWN and end_cup == DOWN_STORE_IDX:
+            next_player = tmp_state.current_side
+        else: next_player = tmp_state.current_side.other
 
-        new_grid = self.board.grid
+        new_grid = tmp_state.board.grid
         new_grid[cup] = 0
         selected_cup = cup
         while (marbles != 0):            
             selected_cup = (selected_cup+1)%KALAHA_CUP_AMOUNT
             # skip cup if it's the store of opponent
-            if (self.current_side == Side.UP and selected_cup == DOWN_STORE_IDX) or (self.current_side == Side.DOWN and selected_cup == UP_STORE_IDX):
+            if (tmp_state.current_side == Side.UP and selected_cup == DOWN_STORE_IDX) or (tmp_state.current_side == Side.DOWN and selected_cup == UP_STORE_IDX):
                 continue
             new_grid[selected_cup] += 1
             marbles -= 1
@@ -94,10 +96,10 @@ class GameState:
         # if there's no marbles in last cup we reach (on own side) - 
         # take marbles from opposite cup and put in own kalaha
         opposite_cup = KALAHA_CUP_AMOUNT-1-(selected_cup+1)
-        if self.current_side == Side.UP and selected_cup>=0 and selected_cup < UP_STORE_IDX and int(new_grid[selected_cup]) == 0:
+        if tmp_state.current_side == Side.UP and selected_cup>=0 and selected_cup < UP_STORE_IDX and int(new_grid[selected_cup]) == 0:
             new_grid[UP_STORE_IDX] += new_grid[opposite_cup]
             new_grid[opposite_cup] = 0
-        elif self.current_side == Side.DOWN and selected_cup > UP_STORE_IDX and selected_cup < DOWN_STORE_IDX and int(new_grid[selected_cup]) == 0:
+        elif tmp_state.current_side == Side.DOWN and selected_cup > UP_STORE_IDX and selected_cup < DOWN_STORE_IDX and int(new_grid[selected_cup]) == 0:
             new_grid[DOWN_STORE_IDX] += new_grid[opposite_cup]
             new_grid[opposite_cup] = 0
 
