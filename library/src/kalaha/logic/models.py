@@ -1,6 +1,8 @@
 import enum
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+
+from kalaha.logic.exceptions import InvalidMove
 
 UP_STORE_IDX = 6
 DOWN_STORE_IDX = 13
@@ -58,6 +60,8 @@ class GameState:
         else: return None
     
     def make_move_to(self, cup: int) -> Move:
+        if self.board.grid[cup] == 0:
+            raise InvalidMove("The cup you've selected has no marbles.")
         marbles = self.board.grid[cup]
         end_cup = (cup+marbles)%KALAHA_CUP_AMOUNT
         if self.current_side == Side.UP and end_cup == UP_STORE_IDX:

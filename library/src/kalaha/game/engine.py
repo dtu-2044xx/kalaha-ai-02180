@@ -3,6 +3,7 @@ from kalaha.game.players import Player
 from kalaha.game.renderers import Renderer
 from kalaha.logic.models import Side, GameState, Board
 from kalaha.logic.exceptions import InvalidMove
+from kalaha.logic.validators import validate_players
 
 from typing import Callable, TypeAlias
 
@@ -13,7 +14,10 @@ class Kalaha:
     player1: Player
     player2: Player
     renderer: Renderer
-    error_handler: ErrorHandler
+    error_handler: ErrorHandler | None = None
+
+    def __post_init__(self):
+        validate_players(self.player1, self.player2)
 
     def get_current_player(self, game_state: GameState) -> Player:
         if game_state.current_side is self.player1.side:
@@ -22,10 +26,10 @@ class Kalaha:
             return self.player2
 
     def play(self, starting_side: Side = Side.UP) -> None:
-        game_state = GameState(Board(), starting_side, starting_side)
+        game_state = GameState(Board([4,4,4,4,4,4,0,4,4,4,4,4,4,0],[4,4,4,4,4,4,0,4,4,4,4,4,4,0]), starting_side, starting_side)
         while True:
             self.renderer.render(game_state)
-            if game_state.game_over:
+            if game_state.game_over():
                 break
             player = self.get_current_player(game_state)
             try:
