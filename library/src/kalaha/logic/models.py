@@ -3,6 +3,7 @@ import random
 from dataclasses import dataclass
 UP_STORE_IDX = 6
 DOWN_STORE_IDX = 13
+KALAHA_CUP_AMOUNT = 14
 
 class Side(str, enum.Enum):
     UP = "up"
@@ -57,7 +58,7 @@ class GameState:
     def make_move_to(self, cup: int) -> Move:
         marbles_str = self.board.grid[cup]
         marbles = int(marbles_str)
-        end_cup = (cup+marbles)%14
+        end_cup = (cup+marbles)%KALAHA_CUP_AMOUNT
         if self.current_side == Side.UP and end_cup == UP_STORE_IDX:
             next_player = self.current_side
         elif self.current_side == Side.DOWN and end_cup == DOWN_STORE_IDX:
@@ -69,7 +70,16 @@ class GameState:
         while (marbles != 0):
             new_grid = new_grid[:selected_cup+1] + str(int(new_grid[selected_cup+1])+1) + new_grid[selected_cup+2:]
             marbles -= 1
-            selected_cup = (selected_cup+1)%14
+            selected_cup = (selected_cup+1)%KALAHA_CUP_AMOUNT
+
+        # if there's no marbles in last cup we reach - 
+        # take marbles from opposite cup and put in own kalaha
+        if int(new_grid[selected_cup-1] == 0):
+            opposite_cup = KALAHA_CUP_AMOUNT-1-(selected_cup+1)
+            if self.current_side == Side.UP:
+                new_grid = new_grid[:UP_STORE_IDX] + str(int(new_grid[UP_STORE_IDX])+int(new_grid[opposite_cup])) + new_grid[UP_STORE_IDX+1:opposite_cup] + "0" + new_grid[opposite_cup+1:]
+            elif self.current_side == Side.DOWN:
+                new_grid = new_grid[:opposite_cup] + "0" + new_grid[opposite_cup+1:DOWN_STORE_IDX] + str(int(new_grid[DOWN_STORE_IDX])+int(new_grid[opposite_cup]))
 
         return Move(
             side=self.current_side,
