@@ -1,6 +1,7 @@
 import enum
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+
 UP_STORE_IDX = 6
 DOWN_STORE_IDX = 13
 KALAHA_CUP_AMOUNT = 14
@@ -13,11 +14,12 @@ class Side(str, enum.Enum):
     def other(self) -> "Side":
         return Side.UP if self is Side.DOWN else Side.DOWN
     
-@dataclass(frozen=True)
 class Board:
 
-    grid: str = "4"*6 + "0" + "4"*6 + "0"
-    init_grid: str = "4"*6 + "0" + "4"*6 + "0"
+    def __init__(self, grid, init_grid):
+        self.grid: list[int] = grid
+        self.init_grid: list[int] = init_grid
+
 
     def up_score(self) -> int:
         return int(self.grid[6])
@@ -43,7 +45,7 @@ class GameState:
         else: return False
     
     def game_over(self) -> bool:
-        if self.board.grid[0:UP_STORE_IDX] == "000000" or self.board.grid[UP_STORE_IDX+1:DOWN_STORE_IDX] == "000000": return True
+        if self.board.grid[0:UP_STORE_IDX] == [0, 0, 0, 0, 0, 0] or self.board.grid[UP_STORE_IDX+1:DOWN_STORE_IDX] == [0, 0, 0, 0, 0, 0]: return True
         else: return False
 
     def tie(self) -> bool:
@@ -51,13 +53,12 @@ class GameState:
         else: return False
 
     def winner(self) -> Side | None:
-        if int(self.board.grid[UP_STORE_IDX]) > int(self.board.grid[DOWN_STORE_IDX]): return Side.UP
-        elif int(self.board.grid[DOWN_STORE_IDX]) > int(self.board.grid[UP_STORE_IDX]): return Side.DOWN
+        if self.board.grid[UP_STORE_IDX] > self.board.grid[DOWN_STORE_IDX]: return Side.UP
+        elif self.board.grid[DOWN_STORE_IDX] > self.board.grid[UP_STORE_IDX]: return Side.DOWN
         else: return None
     
     def make_move_to(self, cup: int) -> Move:
-        marbles_str = self.board.grid[cup]
-        marbles = int(marbles_str)
+        marbles = self.board.grid[cup]
         end_cup = (cup+marbles)%KALAHA_CUP_AMOUNT
         if self.current_side == Side.UP and end_cup == UP_STORE_IDX:
             next_player = self.current_side
@@ -65,21 +66,24 @@ class GameState:
             next_player = self.current_side
         else: next_player = self.current_side.other
 
-        new_grid = self.board.grid[:cup]+"0"+self.board.grid[cup+1:]
+        new_grid = self.board.grid
+        new_grid[cup] = 0
         selected_cup = cup
-        while (marbles != 0):
-            new_grid = new_grid[:selected_cup+1] + str(int(new_grid[selected_cup+1])+1) + new_grid[(selected_cup+2) % 14:]
-            marbles -= 1
+        while (marbles != 0):            
             selected_cup = (selected_cup+1)%KALAHA_CUP_AMOUNT
+            new_grid[selected_cup] += 1
+            marbles -= 1
 
-        # if there's no marbles in last cup we reach - 
+        # m m m m m m 0 m m m m m m 0
+        # if there's no marbles in last cup we reach (on own side) - 
         # take marbles from opposite cup and put in own kalaha
-        if int(new_grid[selected_cup-1] == 0):
-            opposite_cup = KALAHA_CUP_AMOUNT-1-(selected_cup+1)
-            if self.current_side == Side.UP:
-                new_grid = new_grid[:UP_STORE_IDX] + str(int(new_grid[UP_STORE_IDX])+int(new_grid[opposite_cup])) + new_grid[UP_STORE_IDX+1:opposite_cup] + "0" + new_grid[opposite_cup+1:]
-            elif self.current_side == Side.DOWN:
-                new_grid = new_grid[:opposite_cup] + "0" + new_grid[opposite_cup+1:DOWN_STORE_IDX] + str(int(new_grid[DOWN_STORE_IDX])+int(new_grid[opposite_cup]))
+        opposite_cup = KALAHA_CUP_AMOUNT-1-(selected_cup+1)
+        if self.current_side == Side.UP and selected_cup>=0 and selected_cup < UP_STORE_IDX and int(new_grid[selected_cup]) == 0:
+            new_grid[UP_STORE_IDX] += new_grid[opposite_cup]
+            new_grid[opposite_cup] = 0
+        elif self.current_side == Side.DOWN and selected_cup > UP_STORE_IDX and selected_cup < DOWN_STORE_IDX and int(new_grid[selected_cup]) == 0:
+            new_grid[DOWN_STORE_IDX] += new_grid[opposite_cup]
+            new_grid[opposite_cup] = 0
 
         return Move(
             side=self.current_side,
@@ -88,7 +92,7 @@ class GameState:
             after_state=GameState(
                 Board(
                     new_grid,
-                    self.board.init_grid
+                    [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0],
                 ),
                 starting_side=self.starting_side,
                 current_side=next_player
@@ -102,12 +106,12 @@ class GameState:
             if self.current_side == Side.UP:
                 cups = self.board.grid[0:UP_STORE_IDX]
                 for i in range(0,6):
-                    if cups[i] != "0":
+                    if cups[i] != 0:
                         moves.append(self.make_move_to(i))
             else:
                 cups = self.board.grid[UP_STORE_IDX+1:DOWN_STORE_IDX]
                 for i in range(0,6):
-                    if cups[i] != "0":
+                    if cups[i] != 0:
                         moves.append(self.make_move_to(i+UP_STORE_IDX+1))
         return moves
     
