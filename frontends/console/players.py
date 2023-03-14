@@ -19,7 +19,7 @@ class ConsolePlayer(Player):
         return None
 
 def cup_to_index(cup: str, side: Side) -> int:
-    if re.match(r"[123456]", cup):
+    if re.match(r"^[123456]{1}$", cup):
         index = int(cup)
     else:
         raise ValueError("Invalid cup number")
