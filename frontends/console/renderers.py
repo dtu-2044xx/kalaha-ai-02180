@@ -9,6 +9,8 @@ class ConsoleRenderer(Renderer):
         clear_screen()
         print_grid(game_state.board.grid)
         if game_state.game_over():
+            clear_screen()
+            print_grid(game_state.board.grid)
             if game_state.winner():
                 print(f"{game_state.winner()} player wins")
             elif game_state.tie():

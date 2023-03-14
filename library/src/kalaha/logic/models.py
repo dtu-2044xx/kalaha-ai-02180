@@ -47,7 +47,16 @@ class GameState:
         else: return False
     
     def game_over(self) -> bool:
-        if self.board.grid[0:UP_STORE_IDX] == [0, 0, 0, 0, 0, 0] or self.board.grid[UP_STORE_IDX+1:DOWN_STORE_IDX] == [0, 0, 0, 0, 0, 0]: return True
+        if self.board.grid[0:UP_STORE_IDX] == [0, 0, 0, 0, 0, 0]:
+            for index in range(UP_STORE_IDX+1,DOWN_STORE_IDX):
+                self.board.grid[DOWN_STORE_IDX] += self.board.grid[index]
+                self.board.grid[index] = 0
+            return True
+        elif self.board.grid[UP_STORE_IDX+1:DOWN_STORE_IDX] == [0, 0, 0, 0, 0, 0]:
+            for index in range(0,UP_STORE_IDX):
+                self.board.grid[DOWN_STORE_IDX] += self.board.grid[index]
+                self.board.grid[index] = 0
+            return True
         else: return False
 
     def tie(self) -> bool:
