@@ -75,6 +75,9 @@ class GameState:
         selected_cup = cup
         while (marbles != 0):            
             selected_cup = (selected_cup+1)%KALAHA_CUP_AMOUNT
+            # skip cup if it's the store of opponent
+            if (self.current_side == Side.UP and selected_cup == DOWN_STORE_IDX) or (self.current_side == Side.DOWN and selected_cup == UP_STORE_IDX):
+                continue
             new_grid[selected_cup] += 1
             marbles -= 1
 
