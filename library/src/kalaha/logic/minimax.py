@@ -1,9 +1,9 @@
 from kalaha.game.players import ComputerPlayer
 from kalaha.logic.models import GameState, Move
 import time
+import math
 
 class MiniMaxPlayer(ComputerPlayer):
-    max_value = 1001
     end_time = time.time()
 
     def get_computer_move(self, game_state: GameState) -> Move | None:
@@ -13,7 +13,7 @@ class MiniMaxPlayer(ComputerPlayer):
         current_depth = 2
         while time.time() < self.end_time:
             best_move = None
-            best_score = -self.max_value * 1.1
+            best_score = -math.inf
             for move in possible_moves:
                 value = self.minimax(move.after_state, current_depth, True)
                 if value > best_score:
@@ -33,7 +33,7 @@ class MiniMaxPlayer(ComputerPlayer):
             return score
 
         if is_max_player:
-            value = -self.max_value
+            value = -math.inf
             for move in state.possible_moves():
                 child_state = move.after_state
                 if child_state.current_side == state.current_side:
@@ -42,7 +42,7 @@ class MiniMaxPlayer(ComputerPlayer):
                     value = max(value, self.minimax(child_state, depth - 1, False))
             return value
         else: # is min player
-            value = self.max_value
+            value = math.inf
             for move in state.possible_moves():
                 child_state = move.after_state
                 if child_state.current_side == state.current_side:
