@@ -1,7 +1,7 @@
 import argparse
 from typing import NamedTuple
 
-from kalaha.game.players import Player
+from kalaha.game.players import Player, RandomComputerPlayer
 from kalaha.logic.models import Side
 from kalaha.logic.minimax import MiniMaxPlayer
 
@@ -9,7 +9,8 @@ from .players import ConsolePlayer
 
 PLAYER_CLASSES = {
     "human": ConsolePlayer,
-    "minimax": MiniMaxPlayer
+    "minimax": MiniMaxPlayer,
+    "random": RandomComputerPlayer
 }
 
 class Args(NamedTuple) :
