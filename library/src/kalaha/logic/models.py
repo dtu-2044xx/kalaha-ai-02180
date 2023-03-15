@@ -59,7 +59,7 @@ class GameState:
             return True
         elif self.board.grid[UP_STORE_IDX+1:DOWN_STORE_IDX] == [0, 0, 0, 0, 0, 0]:
             for index in range(0,UP_STORE_IDX):
-                self.board.grid[DOWN_STORE_IDX] += self.board.grid[index]
+                self.board.grid[UP_STORE_IDX] += self.board.grid[index]
                 self.board.grid[index] = 0
             return True
         else: return False
@@ -98,14 +98,16 @@ class GameState:
 
         # m m m m m m 0 m m m m m m 0
         # if there's no marbles in last cup we reach (on own side) - 
-        # take marbles from opposite cup and put in own kalaha
+        # take marbles from opposite cup, and the marbles put in the empty cup, and put them all in own kalaha
         opposite_cup = KALAHA_CUP_AMOUNT-1-(selected_cup+1)
-        if tmp_state.current_side == Side.UP and selected_cup>=0 and selected_cup < UP_STORE_IDX and int(new_grid[selected_cup]) == 0:
-            new_grid[UP_STORE_IDX] += new_grid[opposite_cup]
+        if tmp_state.current_side == Side.UP and selected_cup>=0 and selected_cup < UP_STORE_IDX and new_grid[selected_cup] == 1 and new_grid[opposite_cup] > 0:
+            new_grid[UP_STORE_IDX] += new_grid[opposite_cup]+1
             new_grid[opposite_cup] = 0
-        elif tmp_state.current_side == Side.DOWN and selected_cup > UP_STORE_IDX and selected_cup < DOWN_STORE_IDX and int(new_grid[selected_cup]) == 0:
-            new_grid[DOWN_STORE_IDX] += new_grid[opposite_cup]
+            new_grid[selected_cup] += -1
+        elif tmp_state.current_side == Side.DOWN and selected_cup > UP_STORE_IDX and selected_cup < DOWN_STORE_IDX and int(new_grid[selected_cup]) == 1 and new_grid[opposite_cup] > 0:
+            new_grid[DOWN_STORE_IDX] += new_grid[opposite_cup]+1
             new_grid[opposite_cup] = 0
+            new_grid[selected_cup] += -1
 
         return Move(
             side=self.current_side,
