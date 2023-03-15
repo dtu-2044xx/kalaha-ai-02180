@@ -1,18 +1,15 @@
-from kalaha.game.players import Player
-from kalaha.logic.models import GameState, Side, Move
+from kalaha.game.players import ComputerPlayer
+from kalaha.logic.models import GameState, Move
 import time
 
-class MiniMaxPlayer(Player):
-    def __init__(self, side: Side) -> None:
-        self.side = side
-        self.max_value = 1001
-        self.allowed_time = 0.1
-        self.end_time = time.time()
+class MiniMaxPlayer(ComputerPlayer):
+    max_value = 1001
+    end_time = time.time()
 
-    def get_move(self, game_state: GameState) -> Move | None:
+    def get_computer_move(self, game_state: GameState) -> Move | None:
         possible_moves = game_state.possible_moves()
         best_archived_move = possible_moves[0]
-        self.end_time = time.time() + self.allowed_time
+        self.end_time = time.time() + self.delay_seconds
         current_depth = 2
         while time.time() < self.end_time:
             best_move = None
