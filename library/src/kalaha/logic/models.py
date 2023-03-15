@@ -23,7 +23,11 @@ class Board:
         self.grid: list[int] = grid
         self.init_grid: list[int] = init_grid
 
-
+    def get_score(self, side: Side) -> int:
+        if side == Side.UP:
+            return self.up_score()
+        else:
+            return self.down_score()
     def up_score(self) -> int:
         return int(self.grid[6])
 
@@ -139,11 +143,15 @@ class GameState:
         except IndexError:
             return None
         
-    def evalutate_score(self, side: Side):
+    def evalutate_score(self, side: Side, depth: int):
         if self.game_over():
             if self.tie():
                 return 0
             if self.winner() is side:
-                return 1
+                return 1000
             else:
-                return -1
+                return -1000
+        elif depth == 0:
+            return self.board.get_score(side) - self.board.get_score(side.other)
+        else:
+            return None

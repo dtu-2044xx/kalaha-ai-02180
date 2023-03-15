@@ -3,11 +3,13 @@ from typing import NamedTuple
 
 from kalaha.game.players import Player
 from kalaha.logic.models import Side
+from kalaha.logic.minimax import MiniMaxPlayer
 
 from .players import ConsolePlayer
 
 PLAYER_CLASSES = {
-    "human": ConsolePlayer
+    "human": ConsolePlayer,
+    "minimax": MiniMaxPlayer
 }
 
 class Args(NamedTuple) :
