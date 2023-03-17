@@ -26,7 +26,7 @@ class Kalaha:
             return self.player2
 
     def play(self, starting_side: Side = Side.UP) -> None:
-        game_state = GameState(Board([4,4,4,4,4,4,0,4,4,4,4,4,4,0],[4,4,4,4,4,4,0,4,4,4,4,4,4,0]), starting_side, starting_side)
+        game_state = GameState(Board([4,4,4,4,4,4,0,4,4,4,4,4,4,0]), starting_side, starting_side)
         while True:
             self.renderer.render(game_state)
             if game_state.game_over():

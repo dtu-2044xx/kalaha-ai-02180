@@ -19,20 +19,20 @@ class Side(str, enum.Enum):
     
 class Board:
 
-    def __init__(self, grid, init_grid):
+    def __init__(self, grid):
         self.grid: list[int] = grid
-        self.init_grid: list[int] = init_grid
 
     def get_score(self, side: Side) -> int:
         if side == Side.UP:
             return self.up_score()
         else:
             return self.down_score()
+
     def up_score(self) -> int:
-        return int(self.grid[6])
+        return self.grid[6]
 
     def down_score(self) -> int:
-        return int(self.grid[13])
+        return self.grid[13]
 
 @dataclass(frozen=True)
 class Move:
@@ -48,7 +48,7 @@ class GameState:
     current_side: Side
 
     def game_not_started(self) -> bool:
-        if self.board == self.board.init_grid: return True 
+        if self.board == [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0]: return True 
         else: return False
     
     def game_over(self) -> bool:
@@ -104,7 +104,7 @@ class GameState:
             new_grid[UP_STORE_IDX] += new_grid[opposite_cup]+1
             new_grid[opposite_cup] = 0
             new_grid[selected_cup] += -1
-        elif tmp_state.current_side == Side.DOWN and selected_cup > UP_STORE_IDX and selected_cup < DOWN_STORE_IDX and int(new_grid[selected_cup]) == 1 and new_grid[opposite_cup] > 0:
+        elif tmp_state.current_side == Side.DOWN and selected_cup > UP_STORE_IDX and selected_cup < DOWN_STORE_IDX and new_grid[selected_cup] == 1 and new_grid[opposite_cup] > 0:
             new_grid[DOWN_STORE_IDX] += new_grid[opposite_cup]+1
             new_grid[opposite_cup] = 0
             new_grid[selected_cup] += -1
@@ -116,7 +116,6 @@ class GameState:
             after_state=GameState(
                 Board(
                     new_grid,
-                    [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0],
                 ),
                 starting_side=self.starting_side,
                 current_side=next_player

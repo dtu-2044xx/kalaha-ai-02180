@@ -58,9 +58,12 @@ def pruning(state: GameState, depth: int, is_max_player: bool, alpha: int, beta:
         for move in state.possible_moves():
             child_state = move.after_state
             if child_state.current_side == state.current_side:
-                value = max(value, pruning(child_state, depth, True, alpha, beta, end_time, side, soft_fail))
+                next_depth = depth
+                next_max_player = True
             else:
-                value = max(value, pruning(child_state, depth - 1, False, alpha, beta, end_time, side, soft_fail))
+                next_depth = depth -1
+                next_max_player = False
+            value = max(value, pruning(child_state, next_depth, next_max_player, alpha, beta, end_time, side, soft_fail))
             if soft_fail: alpha = max(alpha, value)
             if value > beta:
                 break
