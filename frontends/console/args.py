@@ -4,7 +4,7 @@ from typing import NamedTuple
 from kalaha.game.players import Player, RandomComputerPlayer
 from kalaha.logic.models import Side
 from kalaha.logic.minimax import MiniMaxPlayer
-from kalaha.logic.pruning import PruningPlayer
+from kalaha.logic.pruning import HardPruningPlayer, SoftPruningPlayer
 
 from .players import ConsolePlayer
 
@@ -12,7 +12,8 @@ PLAYER_CLASSES = {
     "human": ConsolePlayer,
     "minimax": MiniMaxPlayer,
     "random": RandomComputerPlayer,
-    "pruning": PruningPlayer
+    "hardprune": HardPruningPlayer,
+    "softprune": SoftPruningPlayer
 }
 
 class Args(NamedTuple) :
