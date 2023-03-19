@@ -8,6 +8,7 @@ from kalaha.logic.exceptions import InvalidMove
 UP_STORE_IDX = 6
 DOWN_STORE_IDX = 13
 KALAHA_CUP_AMOUNT = 14
+TOTAL_MARBLE_COUNT = 12 * 4
 
 class Side(str, enum.Enum):
     UP = "up"
@@ -52,6 +53,7 @@ class GameState:
         else: return False
     
     def game_over(self) -> bool:
+        """The game is over either when one side is empty, or one player has more than half of the marbles in their store."""
         if self.board.grid[0:UP_STORE_IDX] == [0, 0, 0, 0, 0, 0]:
             for index in range(UP_STORE_IDX+1,DOWN_STORE_IDX):
                 self.board.grid[DOWN_STORE_IDX] += self.board.grid[index]
@@ -61,6 +63,8 @@ class GameState:
             for index in range(0,UP_STORE_IDX):
                 self.board.grid[UP_STORE_IDX] += self.board.grid[index]
                 self.board.grid[index] = 0
+            return True
+        elif self.board.grid[UP_STORE_IDX] > TOTAL_MARBLE_COUNT // 2 or self.board.grid[DOWN_STORE_IDX] > TOTAL_MARBLE_COUNT // 2:
             return True
         else: return False
 
