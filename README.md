@@ -1,87 +1,48 @@
-Setup the virtual environment
+# Python version
+
+We have used Python 3.10.10 during development, and this is also the version we have tested our program with.
+
+# Setup the virtual environment
+
+Be in our projects root folder and run:
 
 `python3 -m venv venv/`
 
 Activate venv
 
-Windows:
-`.\venv\Scripts\Activate.ps1`
+**Windows:** `.\venv\Scripts\Activate.ps1`
 
-Unix:
-`source venv/bin/activate`
+**Unix / macOS:** `source venv/bin/activate`
 
 Install our library
 `python -m pip install --editable library/`
 
-## Class diagram
+# Run the game
 
-```mermaid
-classDiagram
-	class Engine {
-		+player1: Player
-		+player2: Player
-		+renderer: Renderer
-		+play(starting_side: Side): None
-		+get_current_player(game_state: GameState): Player
-	}
+In order to run the game using our console UI it is neccesarry to be in the `frontends` directory.
 
-	class Player {
-		<<abstract>>
-		+side: Side
-		+get_move(game_state: GameState)*: GameState
-		+make_move(game_state: GameState): GameState
-	}
+`cd frontends`
 
-	class ComputerPlayer {
-		<<abstract>>
-		+delay_seconds: float
-		+get_computer_move(game_state: GameState)*: Move | None
-	}
+Our program uses a CLI in order to start the game and set parameters. The possible parameters can be seen by running:
 
-	class Side {
-		<<enumeration>>
-		UP
-		DOWN
-		+other(): Side
-	}
+`python -m console -h `
 
-	class Board {
-		+grid: str
-		+__post__init(): None
-		+up_count(): int
-		+down_count(): int
-		+empty_count(): int
-	}
+## Examples
 
-	class Move {
-		+player: Player
-		+cup_index: int
-		+before_state: GameState
-		+after_state: GameState
-	}
+### Play against our alpha-beta AI:
 
-	class GameState {
-		+board: Board
-		+starting_side: Side
-		+__post_init__(): None
-		+current_side(): Side
-		+game_not_started(): bool
-		+game_over(): bool
-		+tie(): bool
-		+winner(): Side | None
-		+possible_moves(): list[Move]
-		+make_random_move(): Move | None
-		+make_move_to(cup: int): Move
-		+evaluate_score(side: Side): int
-	}
+(The up player is the AI and gets the first turn. The bottom player is the human.)
 
-	GameState --* Move
-	GameState --* Board
-	GameState --* Side
-	Player <|-- ComputerPlayer
-	ComputerPlayer <|-- RandomComputerPlayer
-	ComputerPlayer <|-- MinimaxComputerPlayer
-	Engine --* Player
-	Engine --* Renderer
-	Engine --* GameState
-```
+`python -m console`
+
+### Play against our random AI:
+
+`python -m console -D human -U random`
+
+### Play against our minimax AI with 6 starting marbles:
+
+`python -m console -U human -D minimax --marbles 6`
+
+### Play against another human (hotseat multiplayer), where clearing your side gives the opponent's marbles to them:
+
+`python -m console -U human -D human --clear-collect-off`

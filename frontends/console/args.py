@@ -29,15 +29,15 @@ def parse_args() -> Args:
         "-U",
         dest="player_up",
         choices=PLAYER_CLASSES.keys(),
-        default="human",
-        help="Player type for the up side"
+        default="pruning",
+        help="Player type for the up side. Default is pruning."
     )
     parser.add_argument(
         "-D",
         dest="player_down",
         choices=PLAYER_CLASSES.keys(),
         default="human",
-        help="Player type for the down side"
+        help="Player type for the down side. Default is human."
     )
     parser.add_argument(
         "--starting",
@@ -45,7 +45,7 @@ def parse_args() -> Args:
         choices=Side,
         type=Side,
         default="up",
-        help="Determines which sides starts"
+        help="Determines which sides starts. Default is the up side."
     )
     parser.add_argument(
         "--marbles",
@@ -53,13 +53,13 @@ def parse_args() -> Args:
         type=int,
         choices=range(1,7),
         default=4,
-        help="Determines how many marbles each cup starts with"
+        help="Determines how many marbles each cup starts with. Default is 4."
     )
     parser.add_argument(
         "--clear-collect-off",
         dest="clearer_collects_off",
         action="store_true",
-        help="If used the one that clears their side first, does not get their opponent's marbles"
+        help="If used, the one that clears their side first, does not get their opponent's marbles. By default this is not used."
     )
     args = parser.parse_args()
 
