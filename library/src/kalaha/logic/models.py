@@ -8,7 +8,6 @@ from kalaha.logic.exceptions import InvalidMove
 UP_STORE_IDX = 6
 DOWN_STORE_IDX = 13
 KALAHA_CUP_AMOUNT = 14
-TOTAL_MARBLE_COUNT = 12 * 4
 
 class Side(str, enum.Enum):
     UP = "up"
@@ -47,24 +46,29 @@ class GameState:
     board: Board
     starting_side: Side
     current_side: Side
+    init_marbles: int
+    clearer_collects: bool
 
     def game_not_started(self) -> bool:
-        if self.board == [4, 4, 4, 4, 4, 4, 0, 4, 4, 4, 4, 4, 4, 0]: return True 
+        if self.board == [self.init_marbles, self.init_marbles, self.init_marbles, self.init_marbles, self.init_marbles, self.init_marbles, 0, self.init_marbles, self.init_marbles, self.init_marbles, self.init_marbles, self.init_marbles, self.init_marbles, 0]: return True 
         else: return False
     
     def game_over(self) -> bool:
+        total_marble_count : int = self.init_marbles*12
         """The game is over either when one side is empty, or one player has more than half of the marbles in their store."""
         if self.board.grid[0:UP_STORE_IDX] == [0, 0, 0, 0, 0, 0]:
             for index in range(UP_STORE_IDX+1,DOWN_STORE_IDX):
-                self.board.grid[DOWN_STORE_IDX] += self.board.grid[index]
+                store = UP_STORE_IDX if self.clearer_collects else DOWN_STORE_IDX
+                self.board.grid[store] += self.board.grid[index]
                 self.board.grid[index] = 0
             return True
         elif self.board.grid[UP_STORE_IDX+1:DOWN_STORE_IDX] == [0, 0, 0, 0, 0, 0]:
             for index in range(0,UP_STORE_IDX):
-                self.board.grid[UP_STORE_IDX] += self.board.grid[index]
+                store = DOWN_STORE_IDX if self.clearer_collects else UP_STORE_IDX
+                self.board.grid[store] += self.board.grid[index]
                 self.board.grid[index] = 0
             return True
-        elif self.board.grid[UP_STORE_IDX] > TOTAL_MARBLE_COUNT // 2 or self.board.grid[DOWN_STORE_IDX] > TOTAL_MARBLE_COUNT // 2:
+        elif self.board.grid[UP_STORE_IDX] > total_marble_count // 2 or self.board.grid[DOWN_STORE_IDX] > total_marble_count // 2:
             return True
         else: return False
 
@@ -122,7 +126,9 @@ class GameState:
                     new_grid,
                 ),
                 starting_side=self.starting_side,
-                current_side=next_player
+                current_side=next_player,
+                init_marbles=self.init_marbles,
+                clearer_collects=self.clearer_collects
             )
         )
 

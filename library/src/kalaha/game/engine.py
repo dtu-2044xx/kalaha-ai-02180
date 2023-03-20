@@ -25,8 +25,8 @@ class Kalaha:
         else:
             return self.player2
 
-    def play(self, starting_side: Side = Side.UP) -> None:
-        game_state = GameState(Board([4,4,4,4,4,4,0,4,4,4,4,4,4,0]), starting_side, starting_side)
+    def play(self, starting_side: Side = Side.UP, init_marbles: int = 4, clearer_collect: bool = True) -> None:
+        game_state = GameState(Board([init_marbles,init_marbles,init_marbles,init_marbles,init_marbles,init_marbles,0,init_marbles,init_marbles,init_marbles,init_marbles,init_marbles,init_marbles,0]), starting_side, starting_side, init_marbles, clearer_collect)
         while True:
             self.renderer.render(game_state)
             if game_state.game_over():

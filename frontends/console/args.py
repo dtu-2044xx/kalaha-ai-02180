@@ -20,6 +20,8 @@ class Args(NamedTuple) :
     player1: Player
     player2: Player
     starting_side: Side
+    init_marbles: int
+    clearer_collects: bool
 
 def parse_args() -> Args:
     parser = argparse.ArgumentParser()
@@ -27,20 +29,37 @@ def parse_args() -> Args:
         "-U",
         dest="player_up",
         choices=PLAYER_CLASSES.keys(),
-        default="human"
+        default="human",
+        help="Player type for the up side"
     )
     parser.add_argument(
         "-D",
         dest="player_down",
         choices=PLAYER_CLASSES.keys(),
-        default="human"
+        default="human",
+        help="Player type for the down side"
     )
     parser.add_argument(
         "--starting",
         dest="starting_side",
         choices=Side,
         type=Side,
-        default="up"
+        default="up",
+        help="Determines which sides starts"
+    )
+    parser.add_argument(
+        "--marbles",
+        dest="init_marbles",
+        type=int,
+        choices=range(1,7),
+        default=4,
+        help="Determines how many marbles each cup starts with"
+    )
+    parser.add_argument(
+        "--clear-collect-off",
+        dest="clearer_collects_off",
+        action="store_true",
+        help="If used the one that clears their side first, does not get their opponent's marbles"
     )
     args = parser.parse_args()
 
@@ -50,4 +69,4 @@ def parse_args() -> Args:
     if args.starting_side == Side.DOWN:
         player1 , player2 = player2, player1
 
-    return Args(player1, player2, args.starting_side)
+    return Args(player1, player2, args.starting_side, args.init_marbles, False if args.clearer_collects_off else True)
