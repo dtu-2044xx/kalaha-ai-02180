@@ -56,7 +56,9 @@ class GameState:
     def game_over(self) -> bool:
         total_marble_count : int = self.init_marbles*12
         """The game is over either when one side is empty, or one player has more than half of the marbles in their store."""
-        if self.board.grid[0:UP_STORE_IDX] == [0, 0, 0, 0, 0, 0]:
+        if self.board.grid[UP_STORE_IDX] > total_marble_count // 2 or self.board.grid[DOWN_STORE_IDX] > total_marble_count // 2:
+            return True
+        elif self.board.grid[0:UP_STORE_IDX] == [0, 0, 0, 0, 0, 0]:
             for index in range(UP_STORE_IDX+1,DOWN_STORE_IDX):
                 store = UP_STORE_IDX if self.clearer_collects else DOWN_STORE_IDX
                 self.board.grid[store] += self.board.grid[index]
@@ -67,8 +69,6 @@ class GameState:
                 store = DOWN_STORE_IDX if self.clearer_collects else UP_STORE_IDX
                 self.board.grid[store] += self.board.grid[index]
                 self.board.grid[index] = 0
-            return True
-        elif self.board.grid[UP_STORE_IDX] > total_marble_count // 2 or self.board.grid[DOWN_STORE_IDX] > total_marble_count // 2:
             return True
         else: return False
 
