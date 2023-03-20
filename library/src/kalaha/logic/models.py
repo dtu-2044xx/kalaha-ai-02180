@@ -154,15 +154,31 @@ class GameState:
         except IndexError:
             return None
         
-    def evalutate_score(self, side: Side, depth: int):
-        if self.game_over():
+    def evaluate(self, side: Side):
+        return self.board.get_score(side) - self.board.get_score(side.other)
+        
+    def result(self, side: Side, depth: int):
             if self.tie():
                 return 0
             if self.winner() is side:
                 return 1000-depth
             else:
                 return -1000+depth
-        elif depth == 0:
-            return self.board.get_score(side) - self.board.get_score(side.other)
+
+    def can_steal(self) -> bool:
+        if self.current_side == Side.UP:
+            for cup_idx in range(0,UP_STORE_IDX):
+                if self.board.grid[cup_idx] == 0: continue
+                end_cup_idx = (cup_idx + self.board.grid[cup_idx]) % 14
+                opposite_cup_idx = KALAHA_CUP_AMOUNT-1-(end_cup_idx+1)
+                if end_cup_idx < UP_STORE_IDX and self.board.grid[end_cup_idx] == 0 and self.board.grid[opposite_cup_idx] != 0:
+                    return True
+            return False
         else:
-            return None
+            for cup_idx in range(UP_STORE_IDX+1, DOWN_STORE_IDX):
+                if self.board.grid[cup_idx] == 0: continue
+                end_cup_idx = (cup_idx + self.board.grid[cup_idx]) % 14
+                opposite_cup_idx = KALAHA_CUP_AMOUNT-1-(end_cup_idx+1)
+                if UP_STORE_IDX < end_cup_idx < DOWN_STORE_IDX and self.board.grid[end_cup_idx] == 0 and self.board.grid[opposite_cup_idx] != 0:
+                    return True
+            return False
