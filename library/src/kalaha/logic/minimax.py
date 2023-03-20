@@ -10,12 +10,12 @@ class MiniMaxPlayer(ComputerPlayer):
         possible_moves = game_state.possible_moves()
         best_archived_move = possible_moves[0]
         self.end_time = time.time() + self.delay_seconds
-        current_depth = 2
+        current_depth = 1
         while time.time() < self.end_time:
             best_move = None
             best_score = -math.inf
             for move in possible_moves:
-                value = self.minimax(move.after_state, current_depth, True)
+                value = self.minimax(move.after_state, current_depth, False)
                 if value > best_score:
                     best_move = move
                     best_score = value
@@ -28,9 +28,10 @@ class MiniMaxPlayer(ComputerPlayer):
     def minimax(self, state: GameState, depth: int, is_max_player: bool) -> int:
         if not time.time() < self.end_time:
             return 0
-        score = state.evalutate_score(self.side, depth)
-        if score != None:
-            return score
+        if depth == 0:
+            return state.evaluate(self.side)
+        elif state.game_over():
+            return state.result(self.side, depth)
 
         if is_max_player:
             value = -math.inf
