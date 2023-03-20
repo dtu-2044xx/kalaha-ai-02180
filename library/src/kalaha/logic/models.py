@@ -159,9 +159,9 @@ class GameState:
             if self.tie():
                 return 0
             if self.winner() is side:
-                return 1000
+                return 1000-depth
             else:
-                return -1000
+                return -1000+depth
         elif depth == 0:
             return self.board.get_score(side) - self.board.get_score(side.other)
         else:

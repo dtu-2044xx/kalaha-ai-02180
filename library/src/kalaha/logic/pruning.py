@@ -31,12 +31,12 @@ class SoftPruningPlayer(ComputerPlayer):
         possible_moves = game_state.possible_moves()
         best_archived_move = possible_moves[0]
         self.end_time = time.time() + self.delay_seconds
-        current_depth = 2
+        current_depth = 1
         while time.time() < self.end_time:
             best_move = None
             best_score = -math.inf
             for move in possible_moves:
-                value = pruning(move.after_state, current_depth, True, -math.inf, math.inf, self.end_time, self.side, True)
+                value = pruning(move.after_state, current_depth, False, -math.inf, math.inf, self.end_time, self.side, True)
                 if value > best_score:
                     best_move = move
                     best_score = value
